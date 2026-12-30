@@ -23,7 +23,7 @@ class AiSummary {
         ? '$base/chat/completions'
         : '$base/v1/chat/completions');
     if (uri == null ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.scheme != 'https' ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||

@@ -52,9 +52,20 @@ class AuthStore {
   // ---------- 多账号管理 ----------
 
   static const _accountsKey = 'gitee_accounts';
+  static Future<void> _pendingAccountOperation = Future<void>.value();
+
+  static Future<T> _withAccountOperation<T>(Future<T> Function() operation) {
+    final next = _pendingAccountOperation.then<T>((_) => operation());
+    // Keep later account operations runnable even if one storage call fails.
+    _pendingAccountOperation = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
 
   /// 已保存的所有账号。
-  static Future<List<Map<String, String>>> readAccounts() async {
+  static Future<List<Map<String, String>>> readAccounts() =>
+      _withAccountOperation(_readAccounts);
+
+  static Future<List<Map<String, String>>> _readAccounts() async {
     final raw = await _secureStorage.read(key: _accountsKey);
     if (raw == null || raw.isEmpty) return [];
     try {
@@ -72,35 +83,44 @@ class AuthStore {
     required String username,
     required String token,
     String avatarUrl = '',
-  }) async {
-    final accounts = await readAccounts();
-    accounts.removeWhere((a) => a['username'] == username);
-    accounts.insert(0, {
-      'username': username,
-      'token': token,
-      'avatarUrl': avatarUrl,
-    });
-    await _secureStorage.write(key: _accountsKey, value: jsonEncode(accounts));
-  }
+  }) =>
+      _withAccountOperation(() async {
+        final accounts = await _readAccounts();
+        accounts.removeWhere((a) => a['username'] == username);
+        accounts.insert(0, {
+          'username': username,
+          'token': token,
+          'avatarUrl': avatarUrl,
+        });
+        await _secureStorage.write(
+          key: _accountsKey,
+          value: jsonEncode(accounts),
+        );
+      });
 
   /// 移除账号。
-  static Future<void> removeAccount(String username) async {
-    final accounts = await readAccounts();
-    accounts.removeWhere((a) => a['username'] == username);
-    await _secureStorage.write(key: _accountsKey, value: jsonEncode(accounts));
-  }
+  static Future<void> removeAccount(String username) =>
+      _withAccountOperation(() async {
+        final accounts = await _readAccounts();
+        accounts.removeWhere((a) => a['username'] == username);
+        await _secureStorage.write(
+          key: _accountsKey,
+          value: jsonEncode(accounts),
+        );
+      });
 
   /// 切换到指定账号并更新当前令牌。
-  static Future<bool> switchAccount(String username) async {
-    final accounts = await readAccounts();
-    final target = accounts.firstWhere(
-      (a) => a['username'] == username,
-      orElse: () => {},
-    );
-    final token = target['token'];
-    if (token == null || token.isEmpty) return false;
+  static Future<bool> switchAccount(String username) =>
+      _withAccountOperation(() async {
+        final accounts = await _readAccounts();
+        final target = accounts.firstWhere(
+          (a) => a['username'] == username,
+          orElse: () => {},
+        );
+        final token = target['token'];
+        if (token == null || token.isEmpty) return false;
 
-    await writeToken(token);
-    return true;
-  }
+        await writeToken(token);
+        return true;
+      });
 }

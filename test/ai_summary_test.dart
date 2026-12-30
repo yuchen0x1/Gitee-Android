@@ -70,4 +70,13 @@ void main() {
     );
     expect(result, contains('接口地址无效'));
   });
+
+  test('HTTP AI base URL is rejected before sending the API key', () async {
+    AiSummary.baseUrl = 'http://example.com';
+    final result = await http.runWithClient(
+      () => AiSummary.summarize('content'),
+      () => MockClient((_) async => fail('Unexpected network request')),
+    );
+    expect(result, contains('接口地址无效'));
+  });
 }

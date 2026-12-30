@@ -2,6 +2,14 @@
 
 # 开源竞品与相关项目对标
 
+## 2026-12-30 复核补充
+
+- Nextcloud Android 的官方 Release 页显示 `35.1.1` 于 2026-12-16 发布，说明为缺陷修复和性能改进；前一版 `35.1.0` 记录了更快的文件列表和内存优化。对本项目可采用的做法是继续把分页、大列表和内存作为具体验收项；本次不引入其存储同步架构，因为产品职责不同。
+- GitNex 官方仓库说明其 Android Gitea/Forgejo 客户端具备多账号、文件浏览、Issue/PR 和通知。本项目已覆盖 Gitee 对应主路径；本次针对多账号存储并发补上串行化和回归测试，不复制 GPL 代码。
+- DioHub 是仍有近期仓库活动的 Flutter GitHub 客户端；公开 Release 元数据不足以据此证明其有适合本次直接引入的稳定改进，因此保留为代码浏览参考，不据此扩展产品范围。
+
+复核来源：Nextcloud Android 官方 Releases 页面、GitNex 官方 GitHub 镜像仓库与 README、DioHub 官方 GitHub Releases 页面。
+
 研究日期：2026-11-16  
 研究范围：GitHub 公开仓库、README、目录和可访问源码/Release/Issue 信息。重点项目使用 `.evolution/source-research-2026-11-13.json`、`.evolution/diohub-research-2026-11-13.json` 和本轮公开仓库检索记录交叉核对。
 

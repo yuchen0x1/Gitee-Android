@@ -76,4 +76,45 @@ void main() {
     await AuthStore.writeToken('new');
     expect(await AuthStore.readToken(), 'new');
   });
+
+  test('concurrent account saves are serialized without losing either account',
+      () async {
+    final firstWriteStarted = Completer<void>();
+    final releaseFirstWrite = Completer<void>();
+    final values = <String, String>{};
+    var accountReads = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final arguments = call.arguments as Map;
+      final key = arguments['key'] as String;
+      switch (call.method) {
+        case 'read':
+          if (key == 'gitee_accounts') accountReads++;
+          return values[key];
+        case 'write':
+          if (key == 'gitee_accounts' && !firstWriteStarted.isCompleted) {
+            firstWriteStarted.complete();
+            await releaseFirstWrite.future;
+          }
+          values[key] = arguments['value'] as String;
+          return null;
+        default:
+          throw StateError('Unexpected storage method: ${call.method}');
+      }
+    });
+
+    final first = AuthStore.addAccount(username: 'alice', token: 'token-a');
+    await firstWriteStarted.future;
+    final second = AuthStore.addAccount(username: 'bob', token: 'token-b');
+    try {
+      await Future<void>.delayed(Duration.zero);
+      expect(accountReads, 1);
+    } finally {
+      releaseFirstWrite.complete();
+    }
+    await Future.wait([first, second]);
+
+    final accounts = await AuthStore.readAccounts();
+    expect(accounts.map((account) => account['username']).toSet(),
+        {'alice', 'bob'});
+  });
 }

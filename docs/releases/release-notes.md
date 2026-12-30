@@ -2,6 +2,60 @@
 
 这里是 Gitee Client 的完整版本记录。已发布条目依据对应 Git 标签之间的提交与 GitHub Release 整理；日期采用北京时间。尚未推送、发布的本地改进单独列在「未发布」，不代表历史安装包已经具备这些能力。
 
+## [1.4.6] - 2026-12-30
+
+## 📢 版本概述
+
+本版加强 AI 凭证传输安全和多账号并发写入可靠性，并调整 CI 触发条件，使 PR 与 main 推送得到检查，同时避免 tag 发布重复执行 Debug 构建。
+
+## 🔧 改进与优化
+
+- CI 在指向 `main` 的 Pull Request 和 `main` 推送时运行；Android 正式 Release 继续单独执行完整发布验证。
+- GitHub Actions 使用固定的完整提交 SHA，便于审查工作流依赖版本。
+
+## 🐛 问题修复
+
+- AI 摘要不再允许向 HTTP 地址发送 API Key；无效地址在发起网络请求前被拒绝。
+- 多账号读改写操作串行执行，避免同时保存账号时其中一项更新被覆盖。
+
+## 🔒 安全与兼容性
+
+- 仅支持 HTTPS 的 AI 服务地址。已有 HTTP 自定义接口配置需改为 HTTPS 后才能使用。
+- 版本码从 11 增至 12；正式发布签名沿用现有证书检查，符合条件的已安装版本可按 Android 更新流程升级。
+
+## 📦 下载与安装
+
+| 文件名 | 平台 / 架构 | 说明 |
+|---|---|---|
+| `gitee-client-v1.4.6-android-universal.apk` | Android 通用 | 推荐大多数 Android 设备安装 |
+| `gitee-client-v1.4.6-android-armeabi-v7a.apk` | Android ARMv7 | 32 位 ARM 设备 |
+| `gitee-client-v1.4.6-android-arm64-v8a.apk` | Android ARM64 | 64 位 ARM 设备 |
+| `gitee-client-v1.4.6-android-x86_64.apk` | Android x86_64 | x86_64 Android 设备 |
+| `gitee-client-v1.4.6-android.aab` | Android App Bundle | 分发平台使用，不能直接安装 |
+| `SHA256SUMS.txt` | 校验文件 | 核对下载附件的 SHA-256 |
+
+- 首次安装：下载通用 APK，并按 Android 系统提示安装。
+- 已安装用户：可使用应用内更新或打开本版 GitHub Release；Android 8+ 可能需要允许本应用安装未知来源应用。
+
+## 🔄 升级与数据迁移
+
+- **兼容性**：不改变用户数据格式；Android 覆盖安装仍要求 APK 使用兼容的正式签名。
+- **配置和数据**：账号和设置存储格式不变。HTTP AI Base URL 需要迁移为 HTTPS。
+- **回退方式**：回退前备份必要信息，并遵守 Android 版本码和签名限制。
+
+## 🧪 验证结果
+
+- 发布工作流对 Python 说明提取器、Flutter 静态分析、Flutter 测试、Android APK/AAB 构建和 APK 发布证书执行门禁；全部通过后才发布本版。
+- 本次没有在实体 Android 设备上验证安装、在线更新或真实 AI 服务交互。
+
+---
+
+**项目地址：** https://github.com/yuchen0x1/Gitee-Android
+
+**问题反馈：** https://github.com/yuchen0x1/Gitee-Android/issues
+
+**版本下载：** https://github.com/yuchen0x1/Gitee-Android/releases/tag/v1.4.6
+
 ## [1.4.5] - 2026-11-27
 
 ## 📢 版本概述
