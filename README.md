@@ -14,9 +14,9 @@ Gitee Client 把 Gitee Open API v5 的常用协作能力搬到手机上。如果
 
 <!-- github-release:start -->
 
-**[v1.4.5](https://github.com/yuchen0x1/Gitee-Android/releases/tag/v1.4.5)** · 2026-11-26
+**[v1.4.6](https://github.com/yuchen0x1/Gitee-Android/releases/tag/v1.4.6)** · 2026-12-30
 
-本版修复仓库搜索、目录导航、Issue / PR 刷新、AI 摘要和 Android 在线更新中的异常场景，并加强账号切换时的会话隔离及历史明文凭证清理。应用仍仅发布 Android 版本，配置与数据格式保持兼容。
+本版加强 AI 凭证传输安全和多账号并发写入可靠性，并调整 CI 触发条件，使 PR 与 main 推送得到检查，同时避免 tag 发布重复执行 Debug 构建。
 
 [全部发行记录](https://github.com/yuchen0x1/Gitee-Android/releases)
 
